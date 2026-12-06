@@ -89,3 +89,4 @@ September 12th, 2023
 - Added descriptions to various input fields.
 - Moved the 'rainbow' theme to the end of the list on the configuration page.
 - Added container list tool
+- Fixed an issue that would make items, containers, spaces, or names with apostrophes uneditable.
