@@ -10,8 +10,8 @@ $autofill_user = $_GET["autofilluser"];
 $user_to_delete = $_POST["user_to_delete"];
 
 
-if (strlen($autofill_user) > 1024 or $autofill_user != filter_var($autofill_user, FILTER_SANITIZE_STRING)) { echo "<p>The autofill username from the URL appears to have been manipulated.</p>"; exit(); } // Sanitize the autofill username.
-if (strlen($user_to_delete) > 1024 or $user_to_delete != filter_var($user_to_delete, FILTER_SANITIZE_STRING)) { echo "<p>The username to delete is malformed.</p>"; exit(); } // Sanitize the username to delete.
+if (strlen($autofill_user) > 1024) { echo "<p>The autofill username from the URL is excessively long.</p>"; exit(); } // Verify the autofill username length.
+if (strlen($user_to_delete) > 1024) { echo "<p>The username to delete is excessively long.</p>"; exit(); } // Verify the username length.
 
 
 if ($user_to_delete != "" and $user_to_delete != null) {
@@ -46,14 +46,14 @@ if ($user_to_delete != "" and $user_to_delete != null) {
             <hr>
             <div class="new-item">
                 <form method="POST">
-                    <label for="user_to_delete">User: </label><input type="text" name="user_to_delete" id="user_to_delete" placeholder="Username To Delete" value="<?php echo $autofill_user; ?>" required><br>
+                    <label for="user_to_delete">User: </label><input type="text" name="user_to_delete" id="user_to_delete" placeholder="Username To Delete" value="<?php echo html_escape($autofill_user); ?>" required><br>
                     <input class="button" type="submit" value="Delete">
                 </form>
             </div>
             <div class="new-item">
                 <?php
                 foreach ($item_database as $user => $user_information) {
-                    echo "<p><a href='?autofilluser=" . $user . "'>" . $user . "</a> - " . count_user_items($user, $item_database)[3] . " items</p>";
+                    echo "<p><a href='?autofilluser=" . url_param($user) . "'>" . html_escape($user) . "</a> - " . count_user_items($user, $item_database)[3] . " items</p>";
                 }
                 ?>
             </div>

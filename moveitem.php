@@ -30,13 +30,9 @@ $autofill_item = $_GET["autoitem"]; // Get the autofill item string from the URL
 
 // Sanitize the autofill values.
 if (strlen($autofill_location) > 512) { echo "<p>The autofill location from the URL is excessively long.</p>"; exit(); }
-if ($autofill_location != filter_var($autofill_location, FILTER_SANITIZE_STRING)) { echo "<p>The autofill location string from the URL contains forbidden characters.</p>"; exit(); }
 if (strlen($autofill_space) > 512) { echo "<p>The autofill space from the URL is excessively long.</p>"; exit(); }
-if ($autofill_space != filter_var($autofill_space, FILTER_SANITIZE_STRING)) { echo "<p>The autofill space string from the URL contains forbidden characters.</p>"; exit(); }
-if (strlen($autofill_conainer) > 512) { echo "<p>The autofill container from the URL is excessively long.</p>"; exit(); }
-if ($autofill_container != filter_var($autofill_container, FILTER_SANITIZE_STRING)) { echo "<p>The autofill container string from the URL contains forbidden characters.</p>"; exit(); }
+if (strlen($autofill_container) > 512) { echo "<p>The autofill container from the URL is excessively long.</p>"; exit(); }
 if (strlen($autofill_item) > 512) { echo "<p>The autofill item from the URL is excessively long.</p>"; exit(); }
-if ($autofill_item != filter_var($autofill_item, FILTER_SANITIZE_STRING)) { echo "<p>The autofill item string from the URL contains forbidden characters.</p>"; exit(); }
 
 
 // Collect any information from the form that may have been submitted.
@@ -50,15 +46,15 @@ $new_container = $_POST["container2"]; // This is the container the item is in.
 $new_item = $_POST["item2"]; // This is the item to be moved.
 
 
-// Sanitize inputs.
-$old_location = filter_var($old_location, FILTER_SANITIZE_STRING); // Sanitize the old location string.
-$old_space = filter_var($old_space, FILTER_SANITIZE_STRING); // Sanitize the old space string.
-$old_container = filter_var($old_container, FILTER_SANITIZE_STRING); // Sanitize the old container string.
-$old_item = filter_var($old_item, FILTER_SANITIZE_STRING); // Sanitize the old item string.
-$new_location = filter_var($new_location, FILTER_SANITIZE_STRING); // Sanitize the new location string.
-$new_space = filter_var($new_space, FILTER_SANITIZE_STRING); // Sanitize the new space string.
-$new_container = filter_var($new_container, FILTER_SANITIZE_STRING); // Sanitize the new container string.
-$new_item = filter_var($new_item, FILTER_SANITIZE_STRING); // Sanitize the new item string.
+// Normalize inputs. Names keep their original characters, including apostrophes.
+$old_location = clean_name($old_location); // Normalize the old location string.
+$old_space = clean_name($old_space); // Normalize the old space string.
+$old_container = clean_name($old_container); // Normalize the old container string.
+$old_item = clean_name($old_item); // Normalize the old item string.
+$new_location = clean_name($new_location); // Normalize the new location string.
+$new_space = clean_name($new_space); // Normalize the new space string.
+$new_container = clean_name($new_container); // Normalize the new container string.
+$new_item = clean_name($new_item); // Normalize the new item string.
 
 
 if ($new_location == "" or $new_location == null) { // Check to see if the new location name was left blank.
@@ -128,10 +124,10 @@ include "./organizedatabase.php"; // Execute the script to organize the database
             <hr>
             <div class="new-item">
                 <form method="POST">
-                    <label for="location1">Original Location: </label><input type="text" name="location1" id="location1" placeholder="Starting Location" value="<?php echo $autofill_location; ?>" required><br>
-                    <label for="space1">Original Space: </label><input type="text" name="space1" id="space1" placeholder="Starting Space" value="<?php echo $autofill_space; ?>" required><br>
-                    <label for="container1">Original Container: </label><input type="text" name="container1" id="container1" placeholder="Original Container" value="<?php echo $autofill_container; ?>" required><br>
-                    <label for="item1">Original Item Name: </label><input type="text" name="item1" id="item1" placeholder="Original Item" value="<?php echo $autofill_item; ?>" required><br>
+                    <label for="location1">Original Location: </label><input type="text" name="location1" id="location1" placeholder="Starting Location" value="<?php echo html_escape($autofill_location); ?>" required><br>
+                    <label for="space1">Original Space: </label><input type="text" name="space1" id="space1" placeholder="Starting Space" value="<?php echo html_escape($autofill_space); ?>" required><br>
+                    <label for="container1">Original Container: </label><input type="text" name="container1" id="container1" placeholder="Original Container" value="<?php echo html_escape($autofill_container); ?>" required><br>
+                    <label for="item1">Original Item Name: </label><input type="text" name="item1" id="item1" placeholder="Original Item" value="<?php echo html_escape($autofill_item); ?>" required><br>
                     <hr>
                     <label for="location2">New Location: </label><input type="text" name="location2" id="location2" placeholder="Ending Location"><br>
                     <label for="space2">New Space: </label><input type="text" name="space2" id="space2" placeholder="Ending Space"><br>

@@ -46,4 +46,17 @@ function count_user_items($username, $database) {
     return array($database_location_count, $database_space_count, $database_container_count, $database_item_count, $database_value);
 }
 
+function html_escape($value) { // Escape a value for safe HTML output.
+    return htmlspecialchars(strval($value), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8");
+}
+
+function url_param($value) { // URL-encode a name for use inside a query string.
+    return rawurlencode(strval($value));
+}
+
+function clean_name($value) { // Normalize a location, space, container, or item name submitted by the user.
+    return trim(strval($value));
+}
+
+
 ?>

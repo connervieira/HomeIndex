@@ -1,6 +1,7 @@
 <?php
 include "./config.php"; // Import the configuration library.
 include "./authentication.php"; // Import the authentication library.
+include "./utils.php"; // Import the utils library.
 
 
 
@@ -33,16 +34,16 @@ if (file_exists($config["database_location"]) == true) { // Check to see if the 
                 <?php
                 if (sizeof($item_database) > 0) { // Only display the information in the item database there is actually information to show.
                     foreach ($item_database[$username]["locations"] as $location_name => $location_information) {
-                        echo "<li>" . $location_name . "</li>";
+                        echo "<li>" . html_escape($location_name) . "</li>";
                         echo "<ul>";
                         foreach ($item_database[$username]["locations"][$location_name]["spaces"] as $space_name => $space_information) {
-                            echo "<li>" . $space_name . "</li>";
+                            echo "<li>" . html_escape($space_name) . "</li>";
                             echo "<ul>";
                             foreach ($item_database[$username]["locations"][$location_name]["spaces"][$space_name]["containers"] as $container_name => $container_information) {
-                                echo "<li>" . $container_name . "</li>";
+                                echo "<li>" . html_escape($container_name) . "</li>";
                                 echo "<ul>";
                                 foreach ($item_database[$username]["locations"][$location_name]["spaces"][$space_name]["containers"][$container_name]["items"] as $item_name => $item_information) {
-                                    echo "<li>" . $item_name . "</li>";
+                                    echo "<li>" . html_escape($item_name) . "</li>";
                                 }
                                 echo "</ul>";
                             }

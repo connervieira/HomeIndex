@@ -12,8 +12,8 @@ include "./authentication.php"; // Import the authentication library.
 $autouser = $_GET["autouser"];
 $automaxitems = $_GET["automaxitems"];
 
-// Sanitize the information from the URL.
-if ($autouser != filter_var($autouser, FILTER_SANITIZE_STRING)) { echo "<p>Autofill manipulation detected.</p>"; exit(); } // Sanitize the 'username' input.
+// Verify the information from the URL.
+if (strlen($autouser) > 1024) { echo "<p>The autofill username from the URL is excessively long.</p>"; exit(); } // Verify the 'username' input length.
 $automaxitems = intval($automaxitems);
 
 
@@ -22,8 +22,8 @@ $automaxitems = intval($automaxitems);
 $user = $_POST["user"];
 $max_items = $_POST["maxitems"];
 
-// Sanitize inputs.
-if ($user != filter_var($user, FILTER_SANITIZE_STRING)) { echo "<p>Form manipulation detected.</p>"; exit(); } // Sanitize the 'username' input.
+// Verify inputs.
+if (strlen($user) > 1024) { echo "<p>The submitted username is excessively long.</p>"; exit(); } // Verify the 'username' input length.
 $max_items = intval($max_items); if ($max_items < 0) { echo "<p>Form manipulation detected</p>"; exit(); } // Sanitize the 'max items' input.
 
 
@@ -53,7 +53,7 @@ if ($user != null and $user != "") { // Check to see if information was input th
             <a class="button" href="./tools.php">Back</a>
         </div>
         <form method="POST">
-            <label for="user">User: </label><input id="user" name="user" type="text" value="<?php echo $autouser; ?>" placeholder="Username">
+            <label for="user">User: </label><input id="user" name="user" type="text" value="<?php echo html_escape($autouser); ?>" placeholder="Username">
             <br><br>
             <label for="maxitems">Max Items: </label><input id="maxitems" name="maxitems" type="number" step="1" min="0" value="<?php echo $automaxitems; ?>" placeholder="1000 items">
             <br><br>
@@ -63,7 +63,7 @@ if ($user != null and $user != "") { // Check to see if information was input th
                 foreach ($item_database as $database_user => $user_information) {
                     if ($database_user != null and $database_user != "") { // Check to make sure this user from the database is a valid user. This is designed to filter out broken information from improper database migration.
                         $user_max_items = round(intval($item_database[$database_user]["permissions"]["maxitems"]));
-                        echo "<p><a href='?autouser=" . $database_user . "&automaxitems=" . $user_max_items . "'>" . $database_user . "</a> - ";
+                        echo "<p><a href='?autouser=" . url_param($database_user) . "&automaxitems=" . $user_max_items . "'>" . html_escape($database_user) . "</a> - ";
                         if ($user_max_items == 0) {
                             echo "default";
                         } else {

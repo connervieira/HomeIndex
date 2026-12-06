@@ -21,22 +21,23 @@ $quantity = $_POST["quantity"]; // This is the quantity of the item.
 $value = $_POST["value"]; // This is the value of the item.
 
 // Collect any autocomplete information from the URL that may have been submitted, and sanitize it.
-$displayed_location = filter_var($_GET["location"], FILTER_SANITIZE_STRING); // This is the location the item is in.
-$displayed_space = filter_var($_GET["space"], FILTER_SANITIZE_STRING); // This is the space the item is in.
-$displayed_container = filter_var($_GET["container"], FILTER_SANITIZE_STRING); // This is the container the item is in.
-$displayed_name = filter_var($_GET["name"], FILTER_SANITIZE_STRING); // This is the name of the item.
-$displayed_description = filter_var($_GET["description"], FILTER_SANITIZE_STRING); // This is the description of the item.
-$displayed_identifier = filter_var($_GET["identifier"], FILTER_SANITIZE_STRING); // This is the identifier of the item.
+// Names are stored verbatim, so they are NOT entity-encoded here. They are escaped at output time instead.
+$displayed_location = $_GET["location"]; // This is the location the item is in.
+$displayed_space = $_GET["space"]; // This is the space the item is in.
+$displayed_container = $_GET["container"]; // This is the container the item is in.
+$displayed_name = $_GET["name"]; // This is the name of the item.
+$displayed_description = $_GET["description"]; // This is the description of the item.
+$displayed_identifier = $_GET["identifier"]; // This is the identifier of the item.
 $displayed_quantity = filter_var($_GET["quantity"], FILTER_SANITIZE_NUMBER_INT); // This is the quantity of the item.
 $displayed_value = filter_var($_GET["value"], FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION); // This is the value of the item.
 
-// Sanitize inputs.
-$location = filter_var($location, FILTER_SANITIZE_STRING); // Sanitize the location string.
-$space = filter_var($space, FILTER_SANITIZE_STRING); // Sanitize the space string.
-$container = filter_var($container, FILTER_SANITIZE_STRING); // Sanitize the container string.
-$name = filter_var($name, FILTER_SANITIZE_STRING); // Sanitize the name string.
-$description = filter_var($description, FILTER_SANITIZE_STRING); // Sanitize the description string.
-$identifier = filter_var($identifier, FILTER_SANITIZE_STRING); // Sanitize the identifier string.
+// Normalize/sanitize inputs.
+$location = clean_name($location); // Normalize the location string.
+$space = clean_name($space); // Normalize the space string.
+$container = clean_name($container); // Normalize the container string.
+$name = clean_name($name); // Normalize the name string.
+$description = clean_name($description); // Normalize the description string.
+$identifier = clean_name($identifier); // Normalize the identifier string.
 $quantity = filter_var($quantity, FILTER_SANITIZE_NUMBER_INT); // Sanitize the quantity integer number.
 $value = filter_var($value, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION); // Sanitize the value floating point number.
 
@@ -143,13 +144,13 @@ include "./organizedatabase.php"; // Execute the database organization script.
                 echo "<p>You've reached the maximum number of allowed items. Please remove some items, or upgrade your account.</p>";
             } else { // If the item limit has not been reached, then display the item add form normally.
                 echo "<form method='POST'>";
-                echo "    <label for='location'>Location: </label><input type='text' name='location' id='location' placeholder='Location' value='" . $displayed_location. "' required><br>";
-                echo "    <label for='space'>Space: </label><input type='text' name='space' id='space' placeholder='Space' value='" . $displayed_space . "' required><br>";
-                echo "    <label for='container'>Container: </label><input type='text' name='container' id='container' placeholder='Container' value='" . $displayed_container . "' required><br>";
+                echo "    <label for='location'>Location: </label><input type='text' name='location' id='location' placeholder='Location' value='" . html_escape($displayed_location). "' required><br>";
+                echo "    <label for='space'>Space: </label><input type='text' name='space' id='space' placeholder='Space' value='" . html_escape($displayed_space) . "' required><br>";
+                echo "    <label for='container'>Container: </label><input type='text' name='container' id='container' placeholder='Container' value='" . html_escape($displayed_container) . "' required><br>";
                 echo "    <hr>";
-                echo "    <label for='name' title='A thorough descriptive name for this item'>Name: </label><input type='text' name='name' id='name' placeholder='Name' value='" . $displayed_name . "' required><br>";
-                echo "    <label for='description' title='A brief description to help you find this item'>Description: </label><input type='text' name='description' id='description' placeholder='Description' value='" . $displayed_description ."'><br>";
-                echo "    <label for='identifier' title='A more specific identifier for this item (SKU, serial number, barcode, etc.)'>Identifier: </label><input type='text' name='identifier' id='identifier' placeholder='Identifier' value='" . $displayed_identifier . "'><br>";
+                echo "    <label for='name' title='A thorough descriptive name for this item'>Name: </label><input type='text' name='name' id='name' placeholder='Name' value='" . html_escape($displayed_name) . "' required><br>";
+                echo "    <label for='description' title='A brief description to help you find this item'>Description: </label><input type='text' name='description' id='description' placeholder='Description' value='" . html_escape($displayed_description) ."'><br>";
+                echo "    <label for='identifier' title='A more specific identifier for this item (SKU, serial number, barcode, etc.)'>Identifier: </label><input type='text' name='identifier' id='identifier' placeholder='Identifier' value='" . html_escape($displayed_identifier) . "'><br>";
                 echo "    <label for='quantity' title='The amount of this item present'>Quantity: </label><input type='number' name='quantity' id='quantity' placeholder='Quantity' value='"; if ($displayed_quantity !== "" and $displayed_quantity !== null) { echo $displayed_quantity; } else { echo "1"; } echo "' required><br>";
                 echo "    <label for='value' title='The approximate value of this item, per unit'>Value: </label><input type='number' name='value' id='Value' placeholder='Value' step='0.01' value='"; if ($displayed_value !== "" and $displayed_value !== null) { echo $displayed_value; } else { echo "0"; } echo "' required>";
                 echo "    <br><br>";
@@ -171,26 +172,26 @@ include "./organizedatabase.php"; // Execute the database organization script.
                 if (sizeof($item_database[$username]) > 0) { // Only display the information in the item database there is actually information to show.
                     foreach ($item_database[$username]["locations"] as $location_name => $location_information) {
                         echo "<div class='location'>";
-                        echo "<a class='sectiontitle' href='?location=" . $location_name . "'><h1 id='" . $location_name . "'>" . $location_name . "</h1></a>";
+                        echo "<a class='sectiontitle' href='?location=" . url_param($location_name) . "'><h1 id='" . html_escape($location_name) . "'>" . html_escape($location_name) . "</h1></a>";
                         foreach ($item_database[$username]["locations"][$location_name]["spaces"] as $space_name => $space_information) {
                             echo "<div class='space'>";
-                            echo "<a class='sectiontitle' href='?location=" . $location_name . "&space=" . $space_name . "'><h2 id='"  . $location_name . "-" . $space_name . "'>" . $space_name . "</h2></a>";
+                            echo "<a class='sectiontitle' href='?location=" . url_param($location_name) . "&space=" . url_param($space_name) . "'><h2 id='"  . html_escape($location_name . "-" . $space_name) . "'>" . html_escape($space_name) . "</h2></a>";
                             foreach ($item_database[$username]["locations"][$location_name]["spaces"][$space_name]["containers"] as $container_name => $container_information) {
                                 echo "<div class='container'>";
-                                echo "<a class='sectiontitle' href='?location=" . $location_name . "&space=" . $space_name . "&container=" . $container_name . "'><h3 id='" . $location_name . "-" . $space_name . "-" . $container_name . "'>" . $container_name . "</h3></a>";
+                                echo "<a class='sectiontitle' href='?location=" . url_param($location_name) . "&space=" . url_param($space_name) . "&container=" . url_param($container_name) . "'><h3 id='" . html_escape($location_name . "-" . $space_name . "-" . $container_name) . "'>" . html_escape($container_name) . "</h3></a>";
                                 foreach ($item_database[$username]["locations"][$location_name]["spaces"][$space_name]["containers"][$container_name]["items"] as $item_name => $item_information) {
-                                    echo "<div class='item' id='" . $location_name . " - " . $space_name . " - " . $container_name . " - " . $item_name . "'>";
-                                    echo "<h4 id='" . $location_name . " - " . $space_name . " - " . $container_name . " - " . $item_name . "'>" . $item_name . "</h4>";
+                                    echo "<div class='item' id='" . html_escape($location_name . " - " . $space_name . " - " . $container_name . " - " . $item_name) . "'>";
+                                    echo "<h4 id='" . html_escape($location_name . " - " . $space_name . " - " . $container_name . " - " . $item_name) . "'>" . html_escape($item_name) . "</h4>";
                                     if ($item_information["description"] != "") {
-                                        echo "<p>Description: " . $item_information["description"] . "</p>";
+                                        echo "<p>Description: " . html_escape($item_information["description"]) . "</p>";
                                     }
                                     if ($item_information["identifier"] != "") {
-                                        echo "<p>Identifier: " . $item_information["identifier"] . "</p>";
+                                        echo "<p>Identifier: " . html_escape($item_information["identifier"]) . "</p>";
                                     }
-                                    echo "<p>Quantity: " . $item_information["quantity"] . " $" . $item_information["value"] . " ($" . intval($item_information["quantity"]) * floatval($item_information["value"]) . ")</p>";
-                                    echo "<a class='button' href='?location=" . $location_name . "&space=" . $space_name . "&container=" . $container_name . "&name=" . $item_name . "&value=" . $item_information["value"] . "&quantity=" . $item_information["quantity"] . "&description=" . $item_information["description"] . "&identifier=" . $item_information["identifier"] . "'>Edit</a>";
-                                    echo "<a class='button' href='./deleteitem.php?location=" . $location_name . "&space=" . $space_name . "&container=" . $container_name . "&item=" . $item_name . "'>Delete</a>";
-                                    echo "<a class='button' href='./moveitem.php?autolocation=" . $location_name . "&autospace=" . $space_name . "&autocontainer=" . $container_name . "&autoitem=" . $item_name . "'>Move</a>";
+                                    echo "<p>Quantity: " . html_escape($item_information["quantity"]) . " $" . html_escape($item_information["value"]) . " ($" . intval($item_information["quantity"]) * floatval($item_information["value"]) . ")</p>";
+                                    echo "<a class='button' href='?location=" . url_param($location_name) . "&space=" . url_param($space_name) . "&container=" . url_param($container_name) . "&name=" . url_param($item_name) . "&value=" . url_param($item_information["value"]) . "&quantity=" . url_param($item_information["quantity"]) . "&description=" . url_param($item_information["description"]) . "&identifier=" . url_param($item_information["identifier"]) . "'>Edit</a>";
+                                    echo "<a class='button' href='./deleteitem.php?location=" . url_param($location_name) . "&space=" . url_param($space_name) . "&container=" . url_param($container_name) . "&item=" . url_param($item_name) . "'>Delete</a>";
+                                    echo "<a class='button' href='./moveitem.php?autolocation=" . url_param($location_name) . "&autospace=" . url_param($space_name) . "&autocontainer=" . url_param($container_name) . "&autoitem=" . url_param($item_name) . "'>Move</a>";
                                     echo "<br><br>";
                                     echo "</div>";
                                 }

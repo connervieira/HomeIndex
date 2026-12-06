@@ -54,7 +54,7 @@ if ($confirm == "true") {
                     echo "<a class='button' href='./index.php'>Back</a>";
                 } else {
                     echo "<p>Are you sure you want to delete this item?</h3>";
-                    echo "<a class='button' href='./deleteitem.php?confirm=true&location=" . $location . "&space=" . $space . "&container=" . $container . "&item=" . $item . "'>Confirm</a>";
+                    echo "<a class='button' href='./deleteitem.php?confirm=true&location=" . url_param($location) . "&space=" . url_param($space) . "&container=" . url_param($container) . "&item=" . url_param($item) . "'>Confirm</a>";
                     echo "<a class='button' href='./index.php'>Cancel</a>";
                 }
             ?>

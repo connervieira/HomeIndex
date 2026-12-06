@@ -1,6 +1,7 @@
 <?php
 include "./config.php"; // Import the configuration library.
 include "./authentication.php"; // Import the authentication library.
+include "./utils.php"; // Import the utils library.
 
 
 
@@ -26,8 +27,9 @@ if (file_exists($config["database_location"]) == true) { // Check to see if the 
 $search_string = $_POST["search"]; // This is the string entered as a search term.
 
 
-// Sanitize inputs.
-$search_string = filter_var($search_string, FILTER_SANITIZE_STRING); // Sanitize the search string.
+// Normalize the search string.
+$search_string = clean_name($search_string); // Normalize the search string.
+if (strlen($search_string) > 1024) { echo "<p>The search string is excessively long.</p>"; exit(); } // Verify the search string length.
 
 
 if ($search_string !== "" and $search_string !== null) { // Only run search processing if the user has entered a search term.
@@ -116,10 +118,10 @@ if ($search_string !== "" and $search_string !== null) { // Only run search proc
                 for ($x = 0; $x < $config["displayed_search_results_count"]; $x++) { // Run the loop once for every entry in the item list.
                     echo "
                     <div class='location'>
-                        <h3>" . $sorted_items[$x]["name"] . "</h3>
+                        <h3>" . html_escape($sorted_items[$x]["name"]) . "</h3>
                         <p>Difference Score: " . $sorted_items[$x]["search_score"] . "</p>
-                        <p>Located in <b>" . $sorted_items[$x]["container"] . "</b> in <b>" . $sorted_items[$x]["space"] . "</b> in <b>" . $sorted_items[$x]["location"] . "</b>.</p>
-                        <a class='button' href='./index.php#" . $sorted_items[$x]["location"] . " - " . $sorted_items[$x]["space"] . " - " . $sorted_items[$x]["container"] . " - " . $sorted_items[$x]["name"] . "'>Link</a><br><br>
+                        <p>Located in <b>" . html_escape($sorted_items[$x]["container"]) . "</b> in <b>" . html_escape($sorted_items[$x]["space"]) . "</b> in <b>" . html_escape($sorted_items[$x]["location"]) . "</b>.</p>
+                        <a class='button' href='./index.php#" . url_param($sorted_items[$x]["location"] . " - " . $sorted_items[$x]["space"] . " - " . $sorted_items[$x]["container"] . " - " . $sorted_items[$x]["name"]) . "'>Link</a><br><br>
                     </div>
                     ";
                 }

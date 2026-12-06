@@ -32,13 +32,13 @@ $new_space = $_POST["space2"]; // This is the space the container is being moved
 $new_container = $_POST["container2"]; // This is the container to be moved.
 
 
-// Sanitize inputs.
-$old_location = filter_var($old_location, FILTER_SANITIZE_STRING); // Sanitize the old location string.
-$old_space = filter_var($old_space, FILTER_SANITIZE_STRING); // Sanitize the old space string.
-$old_container = filter_var($old_container, FILTER_SANITIZE_STRING); // Sanitize the old container string.
-$new_location = filter_var($new_location, FILTER_SANITIZE_STRING); // Sanitize the new location string.
-$new_space = filter_var($new_space, FILTER_SANITIZE_STRING); // Sanitize the new space string.
-$new_container = filter_var($new_container, FILTER_SANITIZE_STRING); // Sanitize the new container string.
+// Normalize/sanitized inputs.
+$old_location = clean_name($old_location); // Normalize the old location string.
+$old_space = clean_name($old_space); // Normalize the old space string.
+$old_container = clean_name($old_container); // Normalize the old container string.
+$new_location = clean_name($new_location); // Normalize the new location string.
+$new_space = clean_name($new_space); // Normalize the new space string.
+$new_container = clean_name($new_container); // Normalize the new container string.
 
 
 if ($new_location == "" or $new_location == null) { // Check to see if the new location name was left blank.
